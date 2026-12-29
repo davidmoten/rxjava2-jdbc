@@ -862,7 +862,7 @@ public enum Util {
 
     private static final class ProxyInstance<T> implements java.lang.reflect.InvocationHandler {
 
-        private static boolean JAVA_9 = false;
+        private static final boolean JAVA_8 = "1.8".equals(System.getProperty("java.specification.version"));
 
         private static final String METHOD_TO_STRING = "toString";
 
@@ -902,8 +902,7 @@ public enum Util {
                     throw new AutomappedInterfaceInaccessibleException(
                             "An automapped interface must be public for you to call default methods on that interface");
                 }
-                // TODO java 9 support (fix IllegalAccessException)
-                if (JAVA_9) {
+                if (!JAVA_8) {
                     MethodType methodType = MethodType.methodType(method.getReturnType(), method.getParameterTypes());
                     return MethodHandles.lookup() //
                             .findSpecial( //
@@ -912,7 +911,7 @@ public enum Util {
                                     methodType, //
                                     declaringClass) //
                             .bindTo(proxy) //
-                            .invoke(args);
+                            .invokeWithArguments(args);
                 } else {
                     Constructor<MethodHandles.Lookup> constructor = //
                             MethodHandles.Lookup.class //
