@@ -267,7 +267,7 @@ Note that if you try to compare an automapped object with a custom implementatio
 === Automapped interface with default methods
 
 * Java 8 - Calling a default method on an automapped interface is supported provided the interface is public and you use the default SecurityManager.
-* Java 9 - not supported yet (TODO)
+* Java 9 and later - The interface declaring the default method must be public and accessible to rxjava2-jdbc. On Java 9 and 11, default methods work with rxjava2-jdbc on the classpath. When the library is on the module path, calls to default methods across module boundaries fail on those two JDKs.
 
 === Automap with annotated query
 

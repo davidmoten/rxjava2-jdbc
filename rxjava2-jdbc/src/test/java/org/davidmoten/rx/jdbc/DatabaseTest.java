@@ -2625,14 +2625,25 @@ public class DatabaseTest {
 
     @Test
     public void testAutomappedObjectsWhenDefaultMethodInvoked() {
-        // only run test if java 8
-        if (System.getProperty("java.version").startsWith("1.8.")) {
-            PersonWithDefaultMethod p = Database.test() //
+        try (Database db = Database.test()) {
+            PersonWithDefaultMethod p = db //
                     .select("select name, score from person where name=?") //
                     .parameters("FRED") //
                     .autoMap(PersonWithDefaultMethod.class) //
                     .blockingFirst();
             assertEquals("fred", p.nameLower());
+        }
+    }
+
+    @Test
+    public void testAutomappedInheritedDefaultMethodWithArguments() {
+        try (Database db = Database.test()) {
+            PersonWithInheritedDefaultMethod p = db //
+                    .select("select name, score from person where name=?") //
+                    .parameters("FRED") //
+                    .autoMap(PersonWithInheritedDefaultMethod.class) //
+                    .blockingFirst();
+            assertEquals("FRED:23", p.label(":", 2));
         }
     }
 
@@ -3626,6 +3637,13 @@ public class DatabaseTest {
         public default String nameLower() {
             return name().toLowerCase();
         }
+
+        default String label(String separator, int bonus) {
+            return name() + separator + (score() + bonus);
+        }
+    }
+
+    public interface PersonWithInheritedDefaultMethod extends PersonWithDefaultMethod {
     }
 
     interface PersonWithDefaultMethodNonPublic {
